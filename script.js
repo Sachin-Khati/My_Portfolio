@@ -64,7 +64,7 @@ document.getElementById('downloadBtn').addEventListener('click', (e) => {
     try {
         // Create a temporary link element to trigger download
         const link = document.createElement('a');
-        link.href = 'Sachin-Khati-1.pdf';
+        link.href = 'assets/Sachin-Khati-1.pdf';
         link.download = 'Sachin-Khati-Resume.pdf';
         link.target = '_blank';
 
@@ -101,43 +101,77 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// Enhanced scroll effects
-window.addEventListener('scroll', () => {
+// Optimized scroll effects with throttling
+let scrollTimeout;
+function throttleScroll(func, delay) {
+    let timeoutId;
+    let lastExecTime = 0;
+    return function (...args) {
+        const currentTime = Date.now();
+
+        if (currentTime - lastExecTime > delay) {
+            func.apply(this, args);
+            lastExecTime = currentTime;
+        } else {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => {
+                func.apply(this, args);
+                lastExecTime = Date.now();
+            }, delay - (currentTime - lastExecTime));
+        }
+    };
+}
+
+const optimizedScrollHandler = throttleScroll(() => {
+    const scrollY = window.scrollY;
     const sections = document.querySelectorAll('.section');
     const navLinks = document.querySelectorAll('.nav-links a');
     const navbar = document.querySelector('.navbar');
 
     // Add scrolled class to navbar
-    if (window.scrollY > 50) {
+    if (scrollY > 50) {
         navbar.classList.add('scrolled');
     } else {
         navbar.classList.remove('scrolled');
     }
 
+    // Optimize section detection
     let current = '';
-    sections.forEach(section => {
+    for (let i = 0; i < sections.length; i++) {
+        const section = sections[i];
         const sectionTop = section.offsetTop - 100;
         const sectionHeight = section.clientHeight;
         if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
             current = section.getAttribute('id');
+            break;
         }
-    });
+    }
 
-    navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === `#${current}`) {
-            link.classList.add('active');
-        }
-    });
+    // Update nav links only if current section changed
+    if (current !== window.lastCurrentSection) {
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${current}`) {
+                link.classList.add('active');
+            }
+        });
+        window.lastCurrentSection = current;
+    }
 
-    // Parallax effect for floating elements
-    const floatingElements = document.querySelectorAll('.floating-element');
-    floatingElements.forEach((element, index) => {
-        const speed = 0.5 + (index * 0.1);
-        const yPos = -(window.scrollY * speed);
-        element.style.transform = `translateY(${yPos}px)`;
+    // Optimized parallax effect (only for visible elements)
+    requestAnimationFrame(() => {
+        const floatingElements = document.querySelectorAll('.floating-element');
+        floatingElements.forEach((element, index) => {
+            if (element.getBoundingClientRect().top < window.innerHeight && element.getBoundingClientRect().bottom > 0) {
+                const speed = 0.3 + (index * 0.05);
+                const yPos = -(scrollY * speed);
+                element.style.transform = `translate3d(0, ${yPos}px, 0)`;
+            }
+        });
     });
-});
+}, 16); // 60fps throttling
+
+window.addEventListener('scroll', optimizedScrollHandler, { passive: true });
 
 // Certificate data
 const certificates = [
@@ -149,7 +183,7 @@ const certificates = [
         issuer: "Graphic Era Hill University",
         description: "Comprehensive course covering communication, teamwork, leadership, time management, and workplace etiquette to enhance professional effectiveness.",
         skills: ["Communication", "Teamwork", "Leadership", "Time Management", "Emotional Intelligence"],
-        image: "soft skill.jpg"
+        image: "assets/soft skill.jpg"
     },
     {
         id: 2,
@@ -159,7 +193,7 @@ const certificates = [
         issuer: "saylor.org",
         description: "Comprehensive course covering C++ programming, object-oriented design, data structures, algorithms, and efficient memory management for real-world problem solving.",
         skills: ["C++ Syntax", "OOP", "STL (Standard Template Library)", "Pointers", "Memory Management", "File Handling", "Recursion", "Data Structures", "Algorithms", "Problem-Solving"],
-        image: "c++ .jpg"
+        image: "assets/C++ .jpg"
     },
     {
         id: 3,
@@ -169,7 +203,7 @@ const certificates = [
         issuer: "Logic Lab Digital Solution ",
         description: "Gained hands-on experience in front-end and back-end web development, including HTML, CSS, JavaScript, React, REST APIs, and responsive design practices.",
         skills: ["HTML", "CSS", "JavaScript", "Node.js", "MongoDB"],
-        image: "web_devloper_intern.jpg"
+        image: "assets/web_devloper_intern.jpg"
     },
     {
         id: 4,
@@ -179,7 +213,7 @@ const certificates = [
         issuer: "GEHU",
         description: "Participated in CodeCraft, a college-level coding event involving aptitude-based screening and hands-on problem-solving to test logical thinking and programming skills.",
         skills: ["Aptitude", "Logical Reasoning", "Problem Solving", "Coding under Time Constraints", "Competitive Programming"],
-        image: "CodeCraft2025.jpg"
+        image: "assets/CodeCraft2025.jpg"
     },
     {
         id: 5,
@@ -189,7 +223,7 @@ const certificates = [
         issuer: "Build For Gehu",
         description: "Participated in a hackathon to develop innovative tech solutions within a limited timeframe, enhancing my skills in teamwork, problem-solving, rapid prototyping, and time-bound project development.",
         skills: ["Team Collaboration", "Problem-Solving", "Project Planning", "Time Management", "Rapid Prototyping", "Presentation Skills", "Debugging under Pressure"],
-        image: "Buil For Gehu.jpg"
+        image: "assets/Buil For Gehu.jpg"
     },
     {
         id: 6,
@@ -199,7 +233,7 @@ const certificates = [
         issuer: "EDUCIENT PRIVATE LIMITED",
         description: "Completed a Python internship focused on basic programming concepts, including variables, loops, functions, conditionals, and file handling.",
         skills: ["Python Basics", "Loops", "Functions", "Conditionals", "File Handling", "Debugging", "Problem Solving"],
-        image: "internship_on_pytohn.jpg"
+        image: "assets/internship_on_pytohn.jpg"
     },
 
     {
@@ -210,7 +244,7 @@ const certificates = [
         issuer: "Graphic Era Hill Unviversity",
         description: "Successfully completed a course on soft skills and personality development, focusing on communication, confidence, leadership, teamwork, and professional etiquette.",
         skills: ["Effective Communication", "Confidence Building", "Team Collaboration", "Leadership", "Time Management", "Professional Etiquette", "Interpersonal Skills"],
-        image: "Enhancing soft skill and personality.jpg"
+        image: "assets/Enhancing soft skill and personality.jpg"
     },
     {
         id: 8,
@@ -220,7 +254,7 @@ const certificates = [
         issuer: "TBI-GEU",
         description: "Successfully completed a course on soft skills and personality development, focusing on communication, confidence, leadership, teamwork, and professional etiquette.",
         skills: ["Effective Communication", "Confidence Building", "Team Collaboration", "Leadership", "Time Management", "Professional Etiquette", "Interpersonal Skills"],
-        image: "github.jpg"
+        image: "assets/github.jpg"
     }
 ];
 
@@ -239,11 +273,16 @@ const closeModal = document.querySelector('.close');
 // Platform colors
 const platformColors = {
     'Coursera': '#0056D3',
-    'workshop': '#A435F0',
-    'saylor': '#4285F4',
+    'Workshop': '#A435F0',
+    'Saylor': '#4285F4',
     'Microsoft': '#00BCF2',
     'Amazon': '#FF9900',
-    'NPTEL': '#FF6B35'
+    'NPTEL': '#FF6B35',
+    'Logic Labs': '#28a745',
+    'WeCode': '#6f42c1',
+    'WECode': '#6f42c1',
+    'Eduscient': '#17a2b8',
+    'TBI-GEU': '#fd7e14'
 };
 
 // Helper function to adjust color brightness
@@ -273,6 +312,10 @@ function renderCertificates(certs) {
                 <img src="${cert.image}" 
                      alt="${cert.title}" 
                      class="certificate-image"
+                     loading="lazy"
+                     decoding="async"
+                     width="350"
+                     height="220"
                      onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
                      onload="this.style.display='block'; if(this.nextElementSibling) this.nextElementSibling.style.display='none';" />
                 <div class="certificate-placeholder" style="display: none; background: linear-gradient(135deg, ${platformColors[cert.platform] || '#667eea'} 0%, ${adjustColor(platformColors[cert.platform] || '#667eea', -20)} 100%); color: white; font-size: 14px; text-align: center; padding: 20px; border-radius: 8px;">
@@ -714,14 +757,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // Scroll to top functionality
     const scrollToTopBtn = document.getElementById('scrollToTop');
 
-    // Show/hide scroll to top button
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 300) {
+    // Optimized scroll to top button visibility
+    const scrollToTopHandler = throttleScroll(() => {
+        const scrollTop = window.scrollY;
+        if (scrollTop > 300 && !scrollToTopBtn.classList.contains('visible')) {
             scrollToTopBtn.classList.add('visible');
-        } else {
+        } else if (scrollTop <= 300 && scrollToTopBtn.classList.contains('visible')) {
             scrollToTopBtn.classList.remove('visible');
         }
-    });
+    }, 100);
+
+    window.addEventListener('scroll', scrollToTopHandler, { passive: true });
 
     // Scroll to top when button is clicked
     scrollToTopBtn.addEventListener('click', () => {
