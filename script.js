@@ -252,9 +252,9 @@ const certificates = [
         platform: "Workshop",
         year: "2024",
         issuer: "TBI-GEU",
-        description: "Successfully completed a course on soft skills and personality development, focusing on communication, confidence, leadership, teamwork, and professional etiquette.",
-        skills: ["Effective Communication", "Confidence Building", "Team Collaboration", "Leadership", "Time Management", "Professional Etiquette", "Interpersonal Skills"],
-        image: "assets/github.jpg"
+        description: "A hands-on GitHub workshop covering version control, branching, pull requests, and collaboration workflows.",
+       skills: ["Version Control with Git", "Repository Creation & Management", "Branching & Merging", "Pull Requests & Code Reviews", "Merge Conflict Resolution", "Collaboration on GitHub", "Workflow Best Practices"],
+          image: "assets/github.jpg"
     }
 ];
 
